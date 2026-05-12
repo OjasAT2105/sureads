@@ -72,7 +72,7 @@ jobs:
 
       - name: Create Release Draft
         id: create_release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         env:
           BSF_PRODUCTS_REPO_TOKEN: ${{ secrets.BSF_PRODUCTS_REPO_TOKEN }}
         with:
