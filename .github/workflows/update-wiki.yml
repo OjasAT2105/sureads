@@ -1,0 +1,96 @@
+name: Update Wiki Documentation
+
+on:
+  push:
+    branches:
+      - master
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  update-wiki:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.BSF_PRODUCTS_REPO_TOKEN }}
+
+      - name: Clone Wiki repository
+        run: |
+          git clone https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.wiki.git wiki
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install Claude Code CLI
+        run: bun install -g @anthropic-ai/claude-code
+
+      - name: Run Claude to update Wiki
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          claude -p \
+            --allowed-tools "Read,Write,Edit,Bash,Glob,Grep" \
+            --max-turns 50 \
+            "You are a technical documentation specialist. Your task is to analyze the SureCookie WordPress plugin codebase and update the GitHub Wiki documentation in the wiki/ directory.
+
+          The plugin source code is in the current directory. The wiki pages to write/update are in wiki/.
+
+          Analyze the following source directories and files:
+          - surecookie.php — plugin entry point, version, constants
+          - loader.php — bootstrapping logic
+          - inc/ — core includes and helpers
+          - core/ — main plugin classes and modules
+          - admin/ — admin UI classes
+          - src/ — frontend JS/CSS source
+          - ARCHITECTURE.md — existing architecture notes
+          - CHANGELOG.md — existing changelog
+          - README.md — existing readme
+          - composer.json / package.json — dependencies
+          - docs/ — any existing developer docs
+
+          Based on the code, create or update these wiki pages in wiki/:
+
+          1. Home.md — Plugin overview: what SureCookie does, key features, WordPress/PHP version requirements, and a quick-start summary.
+
+          2. Installation-and-Setup.md — Step-by-step installation, activation, and initial configuration. Cover any admin settings screens found in admin/.
+
+          3. Architecture.md — Plugin structure: directory layout, class hierarchy, how classes interact, WordPress hooks used (actions/filters). Include a plain-text diagram if helpful.
+
+          4. Hooks-and-Filters.md — Full reference of all add_action / add_filter / do_action / apply_filters calls exposed by the plugin, with parameter descriptions and usage examples.
+
+          5. Configuration.md — All configurable settings, constants, and options, where they are stored (options table keys), and their defaults.
+
+          6. Developer-Guide.md — How to extend or integrate with the plugin: recommended patterns, example snippets, coding standards used (reference phpcs.xml.dist / CONTRIBUTING.md if present).
+
+          7. Changelog.md — A clean, formatted version of the CHANGELOG.md content grouped by version, using the Keep a Changelog format.
+
+          Rules:
+          - Derive all information from the actual source code — do not invent features.
+          - Write in clear, developer-friendly English using proper Markdown.
+          - If a wiki page already exists and is accurate, update only the sections that have changed.
+          - Do not delete wiki pages that are not in the list above.
+          - Keep each page focused and avoid duplicating content across pages.
+          - Add a small footer to each page: _Last updated automatically on push to master._"
+
+      - name: Commit and push Wiki changes
+        working-directory: wiki
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add .
+          if git diff --cached --quiet; then
+            echo "No wiki changes to commit."
+          else
+            COMMIT_SHA="${{ github.sha }}"
+            git commit -m "docs: auto-update wiki for ${COMMIT_SHA:0:7} [skip ci]"
+            git push
+          fi

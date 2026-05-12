@@ -1,0 +1,49 @@
+# Analytics audit working files
+.analytics-audit/
+
+# Dependency directories
+vendor/
+node_modules/
+
+# Build output
+dist/
+artifact/
+build/
+plugin-zip/
+.husky/
+.qodo/
+.vscode/
+.claude/
+.playwright-mcp/
+docs/
+# Logs
+*.log
+
+# Grunt intermediate storage (https://gruntjs.com/creating-plugins#storing-task-files)
+.grunt
+
+# Optional npm cache directory
+.npm
+
+# Optional eslint cache
+.eslintcache
+
+# Mac junk
+.DS_Store
+
+# Other
+*.zip
+copilot-instructions.md
+
+# Claude Code developer-local settings (machine-specific, not shared)
+.claude/settings.local.json
+
+# Snyk Security Extension - AI Rules (auto-generated)
+.github\instructions\snyk_rules.instructions.md
+phpstan_output.txt
+.phpunit.result.cache
+
+# AI
+.claude/
+.playwright-mcp/
+.superset

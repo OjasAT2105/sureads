@@ -1,0 +1,66 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Import shared cookie styles */
+
+.surecookie-styles,
+#surecookie-admin-root,
+#surecookie-public-root {
+	font-family: Figtree, sans-serif;
+}
+
+.surecookie-styles,
+#surecookie-admin-root,
+#surecookie-public-root {
+	*,
+	*::before,
+	*::after {
+		font-family: Figtree, sans-serif !important;
+	}
+}
+
+.surecookie-styles {
+	*,
+	*::before,
+	*::after {
+		box-sizing: border-box;
+	}
+
+	/* Custom scrollbar */
+	::-webkit-scrollbar {
+		width: 6px;
+	}
+
+	::-webkit-scrollbar-track {
+		background: #f1f1f1;
+	}
+
+	::-webkit-scrollbar-thumb {
+		background: #c1c1c1;
+		border-radius: 3px;
+	}
+
+	::-webkit-scrollbar-thumb:hover {
+		background: #a8a8a8;
+	}
+
+	div.recharts-tooltip-wrapper {
+		> div {
+			min-width: 10rem;
+			display: flex;
+		}
+		span {
+			white-space: nowrap;
+		}
+		div:has( span ) {
+			gap: 0.5rem !important;
+		}
+	}
+}
+
+#wpcontent {
+	.notice {
+		display: none;
+	}
+}

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+	bootstrap="tests/php/bootstrap.php"
+	colors="true"
+	beStrictAboutOutputDuringTests="true"
+>
+	<testsuites>
+		<testsuite name="Unit">
+			<directory suffix="Test.php">tests/php/unit</directory>
+		</testsuite>
+	</testsuites>
+	<coverage>
+		<include>
+			<directory suffix=".php">inc</directory>
+			<directory suffix=".php">core</directory>
+			<file>loader.php</file>
+		</include>
+		<exclude>
+			<directory suffix=".php">inc/lib</directory>
+		</exclude>
+	</coverage>
+	<php>
+		<env name="WP_TESTS_DIR" value="/tmp/wordpress-tests-lib" />
+		<env name="WP_CORE_DIR" value="/tmp/wordpress" />
+	</php>
+</phpunit>

@@ -1,0 +1,32 @@
+# Start command: composer update --classmap-authoritative && vendor/bin/phpstan analyze
+
+includes:
+	# - phpstan-baseline.neon # Baseline to ignore error temporary
+	# https://github.com/phpstan/phpstan/blob/master/conf/bleedingEdge.neon
+	# - vendor/phpstan/phpstan/conf/bleedingEdge.neon
+	# - phar://phpstan.phar/conf/bleedingEdge.neon
+	- vendor/szepeviktor/phpstan-wordpress/extension.neon
+	# - vendor/php-stubs/wordpress-stubs/wordpress-stubs.php
+
+parameters:
+	level: 8
+	inferPrivatePropertyTypeFromConstructor: true
+	treatPhpDocTypesAsCertain: false
+
+	bootstrapFiles:
+		- %rootDir%/../../php-stubs/wordpress-stubs/wordpress-stubs.php
+		- tests/php/stubs/surecookie-stubs.php
+		- tests/php/stubs/polylang-stubs.php
+
+	paths:
+		- admin
+		- inc
+		- src
+		- surecookie.php
+
+	excludePaths:
+		- vendor/
+		- node_modules/
+		- tests/
+		- inc/lib/ # Exclude libraries
+		- inc/lib/astra-notices/class-bsf-admin-notices.php

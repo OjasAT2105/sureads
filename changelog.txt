@@ -1,0 +1,18 @@
+= 0.0.1-beta.1 =
+- New: WP Consent API integration for standardized consent management across plugins.
+- New: Multilingual compatibility for admin texts with WPML and Polylang for global reach.
+- New: Introduced geo-based rules specification for Google Consent Mode.
+- Improvement: Admin dashboard translations added for multiple languages: Spanish (es_ES), Portuguese (pt_BR), French (fr_FR), German (de_DE), Dutch (nl_NL), Italian (it_IT), Polish (pl_PL), Indonesian (id_ID), and Russian (ru_RU).
+- Improvement: Admin dashboard UI enhancements for better user experience and accessibility.
+- Improvement: Dashboard UI/UX refinements to improve better user experience.
+
+= 0.0.0-alpha.3 =
+- Fix: Removed unnecessary files from the plugin package.
+
+= 0.0.0-alpha.2 =
+- New: Geographic Targeting introduced.
+- New: Auth system to connect plugin to surecookie agent app for scanning and geolocation.
+- Improvements in alpha.1 release.
+
+= 0.0.0-alpha.1 =
+- Alpha public release of SureCookie.

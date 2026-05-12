@@ -1,0 +1,28 @@
+@use "@/shared/base";
+
+#wpwrap {
+	.adminmenumain,
+	#wpadminbar,
+	#adminmenuwrap,
+	#adminmenuback,
+	#wpfooter {
+		display: none;
+	}
+}
+
+html,
+#wpbody-content,
+#wpcontent {
+	padding: 0 !important;
+	margin: 0;
+}
+
+.onboarding-notify-consent {
+	.inline-flex {
+		align-items: flex-start;
+	}
+
+	input[type="checkbox"] {
+		margin-top: 0 !important;
+	}
+}

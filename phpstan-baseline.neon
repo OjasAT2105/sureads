@@ -1,0 +1,7 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Call to an undefined method object\:\:set_entity\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: inc/integrations/analytics.php

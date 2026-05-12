@@ -1,0 +1,108 @@
+{
+	"name": "surecookie",
+	"version": "0.0.1-beta.2",
+	"description": "Cookie consent management plugin for WordPress with GDPR/CCPA compliance.",
+	"volta": {
+		"node": "18.15.0"
+	},
+	"author": "BrainstormForce",
+	"license": "GPL-2.0-or-later",
+	"keywords": [
+		"wordpress",
+		"plugin",
+		"cookie",
+		"consent",
+		"gdpr",
+		"ccpa"
+	],
+	"homepage": "https://github.com/brainstormforce/surecookie#readme",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/brainstormforce/surecookie.git"
+	},
+	"bugs": {
+		"url": "https://github.com/brainstormforce/surecookie/issues"
+	},
+	"engines": {
+		"npm": ">=9.5.0 <10.4.0",
+		"node": ">=18.15.0 <21.0.0"
+	},
+	"main": "index.js",
+	"dependencies": {
+		"@bsf/force-ui": "git+https://github.com/brainstormforce/bsf-admin-ui#v1.7.7",
+		"@tanstack/react-query": "^5.90.12",
+		"@wordpress/api-fetch": "^7.37.0",
+		"@wordpress/element": "^6.36.0",
+		"@wordpress/hooks": "^4.38.0",
+		"@wordpress/i18n": "^6.10.0",
+		"@wordpress/url": "^4.37.0",
+		"clsx": "^2.1.1",
+		"jspdf": "^4.2.0",
+		"jspdf-autotable": "^5.0.2",
+		"lucide-react": "^0.542.0",
+		"react-router-dom": "^6.30.2",
+		"tailwind-merge": "^3.4.0",
+		"zod": "^4.3.5"
+	},
+	"devDependencies": {
+		"@babel/core": "^7.23.0",
+		"@babel/preset-env": "^7.23.0",
+		"@babel/preset-react": "^7.22.0",
+		"@wordpress/dependency-extraction-webpack-plugin": "^4.2.0",
+		"@wordpress/eslint-plugin": "^23.0.0",
+		"@wordpress/prettier-config": "^4.37.0",
+		"@wordpress/scripts": "^26.1.0",
+		"autoprefixer": "^10.4.16",
+		"babel-loader": "^9.1.3",
+		"css-loader": "^6.8.1",
+		"grunt": "^1.4.1",
+		"grunt-bumpup": "^0.6.3",
+		"grunt-cli": "^1.4.3",
+		"grunt-contrib-clean": "^2.0.0",
+		"grunt-contrib-compress": "^2.0.0",
+		"grunt-contrib-copy": "^1.0.0",
+		"grunt-contrib-cssmin": "^5.0.0",
+		"grunt-contrib-uglify": "^5.2.2",
+		"grunt-rtlcss": "^2.0.2",
+		"grunt-text-replace": "^0.4.0",
+		"grunt-wp-readme-to-markdown": "^2.1.0",
+		"postcss": "^8.5.10",
+		"postcss-loader": "^7.3.3",
+		"tailwindcss": "^3.3.5",
+		"prettier": "npm:wp-prettier@3.0.3"
+	},
+	"scripts": {
+		"build": "set NODE_ENV=production && wp-scripts build && grunt rtl",
+		"start": "set NODE_ENV=development && wp-scripts start",
+		"makepot": "php -d memory_limit=4096M $(which wp) i18n make-pot . --skip-audit --exclude='.dev,.github,.wordpress-org,docs,src,node_modules,tests,vendor,wordpress,artifact,.browserslistrc,postcss.config.js,tailwind.config.js,webpack.config.js,.eslintrc.js,.prettierrc.js,package.json,package-lock.json,*.json' --include='*.php,build/admin.js,build/public.js,build/onboarding.js' languages/surecookie.pot",
+		"i18n": "npm run makepot",
+		"i18n:po": "wp i18n update-po languages/surecookie.pot",
+		"i18n:mo": "wp i18n make-mo languages",
+		"i18n:json": "wp i18n make-json languages --no-purge",
+		"i18n:gpt-po": "bash potfile.sh",
+		"pretty": "prettier --check .",
+		"pretty:fix": "prettier --write .",
+		"lint-js": "wp-scripts lint-js --ext .js,.jsx",
+		"lint-js:fix": "npm run pretty:fix && npm run lint-js -- --fix",
+		"lint-css": "wp-scripts lint-style --allow-empty-input",
+		"lint-css:fix": "npm run lint-css -- --fix",
+		"lint-pkg-json": "wp-scripts lint-pkg-json",
+		"packages-update": "wp-scripts packages-update",
+		"check-engines": "wp-scripts check-engines",
+		"check-licenses": "wp-scripts check-licenses",
+		"format": "wp-scripts format",
+		"lint:md:docs": "wp-scripts lint-md-docs",
+		"lint:md:js": "wp-scripts lint-md-js",
+		"lint:pkg-json": "wp-scripts lint-pkg-json",
+		"plugin-zip": "wp-scripts plugin-zip",
+		"test:e2e": "wp-scripts test-e2e",
+		"test:unit": "wp-scripts test-unit-js",
+		"scanner": "npm run lint-js && npm run lint-css && npm run lint-pkg-json && composer lint && composer insights && composer phpstan",
+		"fixer": "grunt minify && npm run lint-js:fix && npm run lint-css:fix && composer format && composer insights:fix && composer phpstan",
+		"translations": "OPENAI_API_KEY=${npm_config_apikey:?Pass --apikey=sk_xxx} bash potfile.sh"
+	},
+	"resolutions": {
+		"react": "18.3.1",
+		"react-dom": "18.3.1"
+	}
+}

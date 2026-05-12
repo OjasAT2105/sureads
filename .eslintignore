@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+vendor/
+
+# Build outputs
+dist
+dist/**
+build
+build/**
+
+# Compiled files
+*.min.js
+*.min.css
+
+# WordPress core files
+wordpress/
+
+# Test files
+tests/
+coverage/
+
+# Configuration files
+webpack.config.js
+
+.github/
+*.md
+
+# Libraries
+inc/lib/
+src/utils/useWhatsNewRSS.js

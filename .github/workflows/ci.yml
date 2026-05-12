@@ -1,0 +1,174 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - master
+      - release-candidate
+      - next-release
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - '.github/wiki/**'
+      - 'languages/**'
+      - 'LICENSE'
+      - '.editorconfig'
+  pull_request:
+    branches:
+      - master
+      - release-candidate
+      - next-release
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - '.github/wiki/**'
+      - 'languages/**'
+      - 'LICENSE'
+      - '.editorconfig'
+
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.head_ref || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  # ── PR Title Check ─────────────────────────────────────────────
+  pr-title:
+    if: >-
+      github.event_name == 'pull_request' &&
+      !contains(github.event.pull_request.labels.*.name, 'skip-title-check') &&
+      github.actor != 'dependabot[bot]' &&
+      github.event.pull_request.base.ref != 'staging'
+    runs-on: ubuntu-latest
+    steps:
+      - name: PR Title Checker
+        id: title_check
+        uses: thehanimo/pr-title-checker@v1.4.3
+        with:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          pass_on_octokit_error: false
+          configuration_path: ".github/config/pr-title-checker.json"
+
+      - name: Extract GIT tickets from PR Title
+        id: extract_git_tickets
+        if: steps.title_check.outcome == 'success'
+        run: |
+          tickets=$(echo "${{ github.event.pull_request.title }}" | grep -oE 'GIT-[0-9]+' | tr '\n' ',' | sed 's/,$//')
+          echo "tickets=$tickets" >> "$GITHUB_OUTPUT"
+          first_ticket=$(echo "$tickets" | cut -d',' -f1)
+          echo "first_ticket=$first_ticket" >> "$GITHUB_OUTPUT"
+          first_ticket_number=$(echo "$first_ticket" | grep -oE '[0-9]+$')
+          echo "first_ticket_number=$first_ticket_number" >> "$GITHUB_OUTPUT"
+
+      - name: Update PR description with GitHub issue link
+        uses: tzkhan/pr-update-action@v2
+        if: steps.title_check.outcome == 'success'
+        with:
+          repo-token: "${{ secrets.GITHUB_TOKEN }}"
+          base-branch-regex: '[A-Za-z\d-_.\\/]+'
+          head-branch-regex: '[A-Za-z\d-_.\\/]+'
+          body-template: |
+            Closes https://github.com/brainstormforce/surecookie/issues/${{ steps.extract_git_tickets.outputs.first_ticket_number }}
+          body-update-action: 'prefix'
+          body-uppercase-base-match: false
+
+  # ── Lint & Static Analysis ─────────────────────────────────────
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18.20.8'
+
+      - name: Cache NPM packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-npm-${{ hashFiles('**/package-lock.json') }}
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          coverage: none
+          tools: composer, cs2pr, phpcs
+
+      - name: Install dependencies
+        env:
+          COMPOSER_AUTH: '{"github-oauth": {"github.com": "${{ secrets.BSF_PRODUCTS_REPO_TOKEN }}"}}'
+        run: composer install --prefer-dist --no-progress && npm install && npm run build
+
+      - name: Run phpcs
+        id: phpcs
+        if: always()
+        run: ./vendor/bin/phpcs --report-full --report-checkstyle=./phpcs-report.xml
+
+      - name: Show PHPCS results in PR
+        if: ${{ always() && steps.phpcs.outcome == 'failure' }}
+        run: cs2pr ./phpcs-report.xml
+
+      - name: Lint JS
+        if: always()
+        run: npm run lint-js
+
+      - name: Lint CSS
+        if: always()
+        run: npm run lint-css
+
+      - name: PHP static analysis
+        if: always()
+        run: composer run phpstan
+
+  # ── PHPUnit Tests ──────────────────────────────────────────────
+  test:
+    name: PHPUnit (PHP ${{ matrix.php }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php:
+          - '8.0'
+          - '8.1'
+          - '8.2'
+          - '8.3'
+          - '8.4'
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up PHP ${{ matrix.php }}
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mbstring, intl, dom, curl, libxml, zip, pcntl, pdo, mysqli, bcmath
+          coverage: xdebug
+          tools: composer:v2
+
+      - name: Validate composer.json
+        run: composer validate --strict
+
+      - name: Cache Composer packages
+        uses: actions/cache@v4
+        with:
+          path: vendor
+          key: ${{ runner.os }}-php-${{ matrix.php }}-${{ hashFiles('composer.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-php-${{ matrix.php }}-
+
+      - name: Install dependencies
+        env:
+          COMPOSER_AUTH: '{"github-oauth": {"github.com": "${{ secrets.BSF_PRODUCTS_REPO_TOKEN }}"}}'
+        run: composer install --prefer-dist --no-progress --no-interaction --ignore-platform-req=php
+
+      - name: Run PHPUnit
+        run: composer test -- --coverage-clover=coverage.xml
+
+      - name: Upload coverage report
+        if: matrix.php == '8.2'
+        uses: codecov/codecov-action@v4
+        with:
+          file: coverage.xml
+          fail_ci_if_error: false

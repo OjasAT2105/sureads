@@ -1,0 +1,9 @@
+export { default as AstraLogo } from './AstraLogo';
+export { default as SpectraLogo } from './SpectraLogo';
+export { default as SureMailIcon } from './SureMailIcon';
+export { default as SureFormsIcon } from './SureFormsIcon';
+export { default as PieChart } from './PieChart';
+export { default as DotIcon } from './DotIcon';
+export { default as SureCookieLogo } from './SureCookieLogo';
+export { default as SureCookieFullLogo } from './SureCookieFullLogo';
+export { default as OnboardingStartIllustration } from './OnboardingStart';

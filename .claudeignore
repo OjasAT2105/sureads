@@ -1,0 +1,35 @@
+# Dependencies
+node_modules/
+vendor/
+
+# Build output (generated from src/)
+build/
+dist/
+plugin-zip/
+artifact/
+
+# Lock files
+package-lock.json
+composer.lock
+
+# Source maps
+*.map
+
+# Minified assets
+*.min.js
+*.min.css
+
+# Languages (generated .pot/.po/.mo)
+languages/
+
+# Grunt intermediate files
+.grunt/
+
+# Test snapshots & cache
+.phpunit.result.cache
+phpstan_output.txt
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+.vscode/

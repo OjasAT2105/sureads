@@ -1,0 +1,15 @@
+{
+  "LABEL": {
+      "name": "title needs formatting",
+      "color": "EEEEEE"
+  },
+  "CHECKS": {
+    "regexp": "^GIT-[0-9]+(?:,\\s*GIT-[0-9]+)*\\s*-\\s*[\\w\\s\\(\\)\\[\\]\\{\\}\\.\\,\\;\\:\\!\\?\\-\\_]+",
+    "ignoreLabels" : ["meta", "dependencies", "skip-title-validation", "release-pr"]
+  },
+  "MESSAGES": {
+      "success": "All OK",
+      "failure": "Failing CI test",
+      "notice": ""
+  }
+}

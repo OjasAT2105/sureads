@@ -1,0 +1,188 @@
+@use "@/shared/base";
+
+/* surecookie specific styles */
+.surecookie-styles {
+	.CodeMirror-wrap {
+		.CodeMirror-scroll {
+			width: 100%;
+			overflow: auto !important;
+		}
+
+		.CodeMirror-sizer {
+			border-right: unset;
+		}
+
+		span.CodeMirror-matchingbracket {
+			color: #ffc200;
+		}
+
+		.CodeMirror-vscrollbar {
+			overflow-y: hidden;
+		}
+	}
+
+	.CodeMirror-placeholder {
+		color: #999 !important;
+		opacity: 0.6 !important;
+		font-style: normal !important;
+	}
+
+	.CodeMirror-focused .CodeMirror-placeholder {
+		display: none !important;
+	}
+
+	/* Isolate CodeMirror from Tailwind/brand color overrides so syntax
+	   highlighting from the WordPress CodeMirror theme is preserved. */
+	.CodeMirror {
+		color: #111827 !important;
+
+		span[class^="cm-"] {
+			color: revert !important;
+		}
+	}
+}
+
+/* Override WordPress admin styles */
+
+.surecookie-styles .wp-admin select {
+	height: auto;
+}
+
+/* Select dropdown search bar: icon overlaid inside the input field */
+.surecookie-styles div:has( > input[type="search"][name="keyword"] ) {
+
+	@apply relative;
+}
+
+.surecookie-styles div:has( > input[type="search"][name="keyword"] ) > :is( svg, span ) {
+
+	@apply absolute top-1/2 -translate-y-1/2;
+}
+
+.surecookie-styles input[type="search"][name="keyword"] {
+
+	@apply pl-7;
+}
+
+/* Apply a muted color to inactive submenu items */
+.surecookie-styles .submenu-item:not( .active-submenu-item ) svg {
+	color: #94a3b8;
+	/* Use a muted gray color for inactive items */
+}
+
+/* Ensure active submenu items have the correct icon color */
+.surecookie-styles .active-submenu-item svg {
+	color: #377a00 !important;
+}
+
+/* Remove WordPress admin spacing - match SureRank */
+#wpcontent:has( #surecookie-admin-root ) {
+	padding-left: 0;
+}
+
+#wpbody-content:has( #surecookie-admin-root ) {
+	padding-bottom: 0;
+
+	.wrap {
+		margin: 0;
+		padding: 0;
+	}
+}
+
+#wpfooter {
+	display: none;
+}
+
+#surecookie-admin-root * {
+	box-sizing: border-box;
+	font-family:
+		Figtree,
+		-apple-system,
+		BlinkMacSystemFont,
+		"Segoe UI",
+		Roboto,
+		Oxygen-Sans,
+		Ubuntu,
+		Cantarell,
+		"Helvetica Neue",
+		sans-serif;
+}
+
+/* Preview Banner Styles */
+.surecookie-preview-banner {
+	position: fixed;
+	display: block;
+	visibility: visible;
+	opacity: 1;
+	pointer-events: auto;
+}
+
+.surecookie-preview-banner[data-preview="true"] {
+	box-sizing: border-box;
+	border-top-right-radius: 0;
+}
+
+/* Admin preview needs lower z-index and top offset for WP admin bar */
+.surecookie-preview-banner.surecookie-banner-position-top {
+	top: 32px; /* Offset for WordPress admin bar */
+}
+
+.surecookie-preview-banner.surecookie-banner-position-top,
+.surecookie-preview-banner.surecookie-banner-position-bottom,
+.surecookie-preview-banner.surecookie-banner-position-box-base,
+.surecookie-preview-banner.surecookie-banner-position-bottom-center,
+.surecookie-preview-banner.surecookie-banner-position-middle,
+.surecookie-preview-banner.surecookie-banner-position-popup {
+	z-index: 99999; /* Lower z-index for admin context */
+}
+
+/* Button background colors for admin preview */
+.surecookie-preview-root-container .surecookie-accept-btn,
+.surecookie-preview-root-container .surecookie-accept-all-btn,
+.surecookie-preview-root-container .surecookie-decline-btn {
+	background-color: var( --surecookie-banner-primary-color, #2563eb );
+	color: #fff;
+}
+
+/* Button hover styles for admin preview */
+.surecookie-preview-root-container .surecookie-accept-btn:hover,
+.surecookie-preview-root-container .surecookie-accept-all-btn:hover,
+.surecookie-preview-root-container .surecookie-decline-btn:hover,
+.surecookie-preview-root-container .surecookie-btn-primary:hover {
+	background-color: var( --surecookie-banner-primary-hover-color, #1d4ed8 );
+	border-color: var( --surecookie-banner-primary-hover-color, #1d4ed8 );
+}
+
+.surecookie-preview-root-container .surecookie-preferences-btn {
+	background-color: transparent;
+}
+.surecookie-preview-root-container .surecookie-preferences-btn:hover {
+	opacity: 0.8;
+}
+
+/* Remove focus outline on pie chart SVG segments */
+.recharts-sector:focus,
+.recharts-layer:focus,
+.recharts-surface:focus,
+.recharts-wrapper svg:focus,
+.recharts-wrapper svg *:focus {
+	outline: none;
+}
+
+/* Striped "still working" animation for the scanning-logs progress bar.
+   Applied via the `.surecookie-progress-striped` class on the bar fill when
+   the server-reported percent hasn't advanced between polls. */
+@keyframes surecookie-progress-stripes {
+	from {
+		background-position: 1rem 0;
+	}
+	to {
+		background-position: 0 0;
+	}
+}
+
+.surecookie-progress-striped {
+	background-image: linear-gradient( 45deg, rgba( 255, 255, 255, 0.2 ) 25%, transparent 25%, transparent 50%, rgba( 255, 255, 255, 0.2 ) 50%, rgba( 255, 255, 255, 0.2 ) 75%, transparent 75%, transparent );
+	background-size: 1rem 1rem;
+	animation: surecookie-progress-stripes 2s linear infinite;
+}
