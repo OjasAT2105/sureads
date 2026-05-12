@@ -168,7 +168,7 @@ jobs:
 
       - name: Upload coverage report
         if: matrix.php == '8.2'
-        uses: codecov/codecov-action@v4
+        uses: codecov/codecov-action@v6
         with:
           file: coverage.xml
           fail_ci_if_error: false
